@@ -3,8 +3,9 @@
 The website for **SITE BOYS CLUB**, a small creative website studio from Cairo.
 We build websites for brands that want to look big. *No clients. Only members.*
 
-A clean, dependency-free static website — plain HTML, CSS and a little
-JavaScript. No build step, no framework, nothing to install.
+A clean static website — plain HTML, CSS and JavaScript, with smooth
+animation from GSAP + Lenis (loaded from CDN). No build step, no framework,
+nothing to install.
 
 ## Design
 
@@ -27,8 +28,22 @@ Light, calm and organized — matching the approved mockups:
 | `about.html`   | About — "No clients. Only members.", our values, Members wall (001–004), Join band |
 | `contact.html` | Join / Contact — application form (client-side validation, success card "YOU'RE ON THE LIST.") and "What happens next" |
 
-Shared files: `styles.css` (all styling) and `script.js` (join-band and
-application-form handling — no backend; submissions are not sent anywhere yet).
+Shared files: `styles.css` (all styling), `script.js` (join-band and
+application-form handling — no backend; submissions are not sent anywhere yet)
+and `animations.js` (the motion layer).
+
+## Motion
+
+Smooth and calm, matching the light design:
+
+- **Lenis** for smooth scrolling, synced with GSAP's ticker
+- **GSAP + ScrollTrigger** for the hero entrance and gentle fade-up reveals
+  as sections and cards scroll into view, plus a subtle parallax on the
+  Work showcase browser cards
+- The nav gains a soft shadow once the page starts moving
+- Safe by design: nothing is hidden in CSS, so if the CDN libraries fail to
+  load the site stays fully visible; and if a visitor prefers reduced
+  motion, no animation runs at all.
 
 ## Run it locally
 
