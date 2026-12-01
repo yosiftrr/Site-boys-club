@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>About — SITE BOYS CLUB</title>
+<meta name="description" content="No clients. Only members. SITE BOYS CLUB is a small creative website studio from Cairo.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;600;700&family=Cairo:wght@700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="site-nav">
+  <div class="wrap nav-inner">
+    <a class="logo" href="index.html" aria-label="SITE BOYS CLUB home">
+      <span class="logo-mark">b<span class="dot">.</span></span>
+      <span class="logo-word">siteboysclub</span>
+    </a>
+    <nav aria-label="Main">
+      <ul class="nav-links">
+        <li><a href="work.html">work</a></li>
+        <li><a href="services.html">services</a></li>
+        <li><a class="active" href="about.html">about</a></li>
+        <li><a href="contact.html">contact</a></li>
+        <li><a class="btn small" href="contact.html">Join</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+    <div class="page-head">
+      <h1>No clients.<br>Only <span class="wine">members.</span></h1>
+      <p class="subtitle" style="max-width:640px;margin-left:auto;margin-right:auto">SITE BOYS CLUB is a small creative website studio from Cairo. We build websites for brands that want to look big.</p>
+    </div>
+
+    <div class="grid-3">
+      <article class="card">
+        <div class="icon" aria-hidden="true">✦</div>
+        <h3>Looks that sell</h3>
+        <p>Clean design that feels premium and builds trust — because people buy with their eyes first.</p>
+      </article>
+      <article class="card">
+        <div class="icon" aria-hidden="true">⚡</div>
+        <h3>Fast and clear</h3>
+        <p>Clear copy, fast builds. No fluff — just what works, delivered on a clear timeline.</p>
+      </article>
+      <article class="card">
+        <div class="icon" aria-hidden="true">◎</div>
+        <h3>Simple for the customer</h3>
+        <p>Easy flow, easy edits. Easy for your customers to buy, and easy for your team to use.</p>
+      </article>
+    </div>
+
+    <section aria-labelledby="members-h">
+      <h2 id="members-h" style="text-align:center;color:var(--muted);font-size:1.15rem;font-weight:600;margin-bottom:22px">Members wall</h2>
+      <div class="members">
+        <div class="member"><p class="b">b<span class="dot">.</span></p><p class="no">MEMBER 001</p><p class="sub">Joined · Cairo</p></div>
+        <div class="member"><p class="b">b<span class="dot">.</span></p><p class="no">MEMBER 002</p><p class="sub">Joined · Cairo</p></div>
+        <div class="member"><p class="b">b<span class="dot">.</span></p><p class="no">MEMBER 003</p><p class="sub">Joined · Cairo</p></div>
+        <div class="member"><p class="b">b<span class="dot">.</span></p><p class="no">MEMBER 004</p><p class="sub">Joined · Cairo</p></div>
+      </div>
+    </section>
+
+    <section aria-labelledby="about-join">
+      <div class="join-band">
+        <h2 id="about-join">Join the <span class="wine">club</span></h2>
+        <p class="muted">Get updates on drops, resources, and small studio news. No spam.</p>
+        <form class="join-form" novalidate>
+          <label for="about-email" style="position:absolute;left:-9999px">Email address</label>
+          <input type="email" id="about-email" name="email" placeholder="your@email.com" required>
+          <button class="btn" type="submit">Subscribe</button>
+        </form>
+        <p class="form-note" role="status"></p>
+      </div>
+    </section>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p>© SITE BOYS CLUB · Cairo · <a href="work.html">Work</a> · <a href="services.html">Services</a> · <a href="about.html">About</a> · <a href="contact.html">Contact</a></p>
+  </div>
+</footer>
+<script src="script.js"></script>
+</body>
+</html>

@@ -1,0 +1,19 @@
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Editors
+.vscode/
+.idea/
+*.swp
+*~
+
+# Dependencies / build output (not used by this static site, just in case)
+node_modules/
+dist/
+
+# Logs & local env
+*.log
+.env
+.env.*

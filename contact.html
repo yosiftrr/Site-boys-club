@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Join the club — SITE BOYS CLUB</title>
+<meta name="description" content="Apply for the next SITE BOYS CLUB drop — Website Drop, Store Drop or One-Pager Drop.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;600;700&family=Cairo:wght@700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="site-nav">
+  <div class="wrap nav-inner">
+    <a class="logo" href="index.html" aria-label="SITE BOYS CLUB home">
+      <span class="logo-mark">b<span class="dot">.</span></span>
+      <span class="logo-word">siteboysclub</span>
+    </a>
+    <nav aria-label="Main">
+      <ul class="nav-links">
+        <li><a href="work.html">work</a></li>
+        <li><a href="services.html">services</a></li>
+        <li><a href="about.html">about</a></li>
+        <li><a class="active" href="contact.html">contact</a></li>
+        <li><a class="btn small" href="contact.html">Join</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+    <div class="page-head">
+      <h1>Join the <span class="wine">club</span></h1>
+      <p class="subtitle">Tell us about your brand — applications for the next drop are open</p>
+    </div>
+
+    <div class="contact-grid">
+      <div>
+        <form id="apply-form" class="form-card" novalidate>
+          <p class="form-title">APPLICATION FORM</p>
+
+          <div class="form-row">
+            <div class="field">
+              <label for="brand">Brand name</label>
+              <input type="text" id="brand" name="brand" placeholder="e.g. Oasis Espresso" required>
+              <p class="error">Please tell us your brand name.</p>
+            </div>
+            <div class="field">
+              <label for="name">Your name</label>
+              <input type="text" id="name" name="name" placeholder="e.g. Alex Morgan" required>
+              <p class="error">Please tell us your name.</p>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="field">
+              <label for="email">Email</label>
+              <input type="email" id="email" name="email" placeholder="you@brand.com" required>
+              <p class="error">Please enter a valid email address.</p>
+            </div>
+            <div class="field">
+              <label for="link">Instagram or current website</label>
+              <input type="text" id="link" name="link" placeholder="instagram.com/yourbrand" required>
+              <p class="error">Please add your Instagram or website link.</p>
+            </div>
+          </div>
+
+          <div class="field">
+            <label id="need-label">What do you need?</label>
+            <div class="pills" role="radiogroup" aria-labelledby="need-label">
+              <label><input type="radio" name="need" value="Website Drop" checked><span class="pill">Website Drop</span></label>
+              <label><input type="radio" name="need" value="Store Drop"><span class="pill">Store Drop</span></label>
+              <label><input type="radio" name="need" value="One-Pager Drop"><span class="pill">One-Pager Drop</span></label>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="field">
+              <label for="launch">Launch date</label>
+              <input type="date" id="launch" name="launch">
+              <p class="error">Please pick a launch date.</p>
+            </div>
+            <div class="field">
+              <label for="project">Tell us about your project</label>
+              <textarea id="project" name="project" rows="3" placeholder="Goals, audience, vibe, inspiration, any notes…" required></textarea>
+              <p class="error">Tell us a little about the project.</p>
+            </div>
+          </div>
+
+          <button class="btn submit-btn" type="submit">Apply for the drop</button>
+        </form>
+
+        <div id="apply-success" class="success-card" role="status" style="margin-top:22px">
+          <div class="check" aria-hidden="true">✓</div>
+          <h3>YOU'RE ON THE LIST.</h3>
+          <p class="muted">We'll email you once your submission is received.</p>
+        </div>
+      </div>
+
+      <aside class="card next-steps" aria-labelledby="next-h">
+        <h3 id="next-h">What happens next</h3>
+        <ol>
+          <li><strong>We reply within 2 days</strong><br><span class="muted">A real reply, not an auto-responder.</span></li>
+          <li><strong>A short call</strong><br><span class="muted">We agree the drop, the scope and the timeline.</span></li>
+          <li><strong>You're on the list</strong><br><span class="muted">Your seat in the next drop is saved.</span></li>
+        </ol>
+      </aside>
+    </div>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p>© SITE BOYS CLUB · Cairo · <a href="work.html">Work</a> · <a href="services.html">Services</a> · <a href="about.html">About</a> · <a href="contact.html">Contact</a></p>
+  </div>
+</footer>
+<script src="script.js"></script>
+</body>
+</html>
