@@ -1,19 +1,21 @@
 /* SITE BOYS CLUB — motion layer v2
-   Libraries (loaded from CDN before this file): GSAP + ScrollTrigger + Lenis.
+   Libraries (vendored locally in libs/, loaded before this file): GSAP + ScrollTrigger + Lenis.
    Signature move (per the client's BRGR reference): an exploded product
    assembly — the hero "website stack" flies in layer by layer, bobs at idle,
    reacts to the mouse, and explodes open again as you scroll away.
    Progressive enhancement by design:
    - Nothing is hidden in CSS. Every initial/hidden state is set from JS, so
      if a library fails to load the page stays fully visible and static.
-   - If the visitor prefers reduced motion, no animation runs at all.
+   - If the visitor prefers reduced motion, a gentle mode runs instead:
+     short assembly + soft fades, no Lenis, no idle float, no parallax,
+     no scroll explosion. The page is never left fully static.
    - On mobile the stage keeps only the assembly — no float, no mouse
      parallax, no scroll explosion. */
 (function () {
   "use strict";
 
   var prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  if (prefersReduced || !window.gsap) return;
+  if (!window.gsap) return;
 
   var hasScrollTrigger = typeof window.ScrollTrigger !== "undefined";
   if (hasScrollTrigger) gsap.registerPlugin(ScrollTrigger);
@@ -23,7 +25,7 @@
 
   /* ---------- Smooth scrolling (Lenis, synced with GSAP) ---------- */
   var lenis = null;
-  if (typeof window.Lenis !== "undefined") {
+  if (!prefersReduced && typeof window.Lenis !== "undefined") {
     lenis = new Lenis({ duration: 1.15, smoothWheel: true });
     if (hasScrollTrigger) lenis.on("scroll", ScrollTrigger.update);
     gsap.ticker.add(function (time) {
@@ -90,7 +92,7 @@
   var FLOAT_R = [1, -1, 0.8, -0.9, 1];
   var FLOAT_D = [2.6, 3.2, 2.4, 3.6, 2.9];
   function startFloat() {
-    if (isMobile) return;
+    if (isMobile || prefersReduced) return;
     layers.forEach(function (layer, i) {
       var inner = layer.querySelector(".layer-inner");
       if (!inner) return;
@@ -109,7 +111,7 @@
      ghost drifts away slower. Built only after assembly lands, so the scrub
      records the assembled state as its start. Desktop only. */
   function armExplosion() {
-    if (!hasScrollTrigger || isMobile || !hero) return;
+    if (!hasScrollTrigger || isMobile || prefersReduced || !hero) return;
     var boom = gsap.timeline({
       defaults: { ease: "none" },
       scrollTrigger: {
@@ -135,11 +137,12 @@
 
   if (layers.length) {
     /* Exploded start state — set from JS only, never from CSS. */
+    var asmScale = prefersReduced ? 0.3 : 1;
     layers.forEach(function (layer) {
       gsap.set(layer, {
-        x: layerOffset(layer, "dx"),
-        y: layerOffset(layer, "dy"),
-        rotation: layerOffset(layer, "rot"),
+        x: layerOffset(layer, "dx") * asmScale,
+        y: layerOffset(layer, "dy") * asmScale,
+        rotation: layerOffset(layer, "rot") * asmScale,
         opacity: 0
       });
     });
@@ -153,9 +156,9 @@
         y: 0,
         rotation: 0,
         opacity: 1,
-        duration: 0.95,
-        ease: "back.out(1.6)",
-        stagger: 0.09,
+        duration: prefersReduced ? 0.45 : 0.95,
+        ease: prefersReduced ? "power2.out" : "back.out(1.6)",
+        stagger: prefersReduced ? 0.05 : 0.09,
         onComplete: function () {
           startFloat();
           armExplosion();
@@ -170,7 +173,7 @@
     /* Mouse parallax — layers drift at different depths, ghost least and
        opposite. Parallax writes the inners' x; the float owns their y, so
        the two never fight. Desktop + fine pointer only. */
-    if (!isMobile && finePointer && hero) {
+    if (!isMobile && !prefersReduced && finePointer && hero) {
       var setters = layers.map(function (layer) {
         var inner = layer.querySelector(".layer-inner");
         return {
@@ -208,12 +211,12 @@
     if (h) {
       tl.fromTo(
         h,
-        { y: 48, opacity: 0, clipPath: "inset(0 0 100% 0)" },
+        { y: prefersReduced ? 16 : 48, opacity: 0, clipPath: "inset(0 0 100% 0)" },
         {
           y: 0,
           opacity: 1,
           clipPath: "inset(0 0 0% 0)",
-          duration: 0.9,
+          duration: prefersReduced ? 0.5 : 0.9,
           ease: EASE
         },
         0
@@ -248,14 +251,14 @@
 
   groups.forEach(function (group, parent) {
     gsap.from(group, {
-      y: 56,
+      y: prefersReduced ? 14 : 56,
       opacity: 0,
-      scale: 0.94,
+      scale: prefersReduced ? 1 : 0.94,
       transformOrigin: "center bottom",
       rotation: function (i) {
-        return i % 2 ? 1 : -1;
+        return prefersReduced ? 0 : i % 2 ? 1 : -1;
       },
-      duration: 1,
+      duration: prefersReduced ? 0.5 : 1,
       ease: EASE,
       stagger: 0.09,
       scrollTrigger: { trigger: parent, start: "top 86%", once: true }
@@ -263,7 +266,7 @@
   });
 
   /* ---------- Work browsers: frame drift + inner slot parallax ---------- */
-  document.querySelectorAll(".showcase .browser").forEach(function (card, i) {
+  if (!prefersReduced) document.querySelectorAll(".showcase .browser").forEach(function (card, i) {
     gsap.fromTo(
       card,
       { y: i % 2 ? 14 : -10 },
@@ -280,7 +283,7 @@
     );
   });
 
-  document.querySelectorAll(".browser .placeholder-slot").forEach(function (slot) {
+  if (!prefersReduced) document.querySelectorAll(".browser .placeholder-slot").forEach(function (slot) {
     gsap.fromTo(
       slot,
       { y: -10 },
