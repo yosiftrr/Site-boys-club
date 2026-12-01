@@ -227,3 +227,51 @@ html, body { overflow-x: clip; }
   .layer-badge { bottom: 52px; left: 40%; }
   .stage-badge { width: 64px; height: 64px; font-size: 1.8rem; }
 }
+
+/* ---------- Micro-interactions: button motion + sliding link underline ----------
+   The BRGR-style underline: the line grows in from the left on hover and
+   slides out to the right when the pointer leaves. Pure CSS, no JS, so it
+   works even if the animation libraries never load. */
+.btn {
+  transition: transform 0.25s ease, box-shadow 0.25s ease,
+    background-color 0.25s ease, color 0.25s ease, border-color 0.25s ease;
+}
+.btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 26px rgba(87, 14, 30, 0.28);
+}
+.btn.outline:hover {
+  box-shadow: 0 12px 26px rgba(32, 26, 23, 0.16);
+}
+.btn:active {
+  transform: translateY(0) scale(0.97);
+  box-shadow: 0 4px 10px rgba(87, 14, 30, 0.18);
+  transition-duration: 0.1s;
+}
+
+/* Sliding underline: nav links, footer links, section-head links */
+.nav-links a:not(.btn),
+footer a,
+.section-head a {
+  background-image: linear-gradient(currentColor, currentColor);
+  background-size: 0% 2px;
+  background-repeat: no-repeat;
+  background-position: 100% 100%;
+  padding-bottom: 3px;
+  transition: background-size 0.38s ease, color 0.25s ease;
+}
+.nav-links a:not(.btn):hover,
+footer a:hover,
+.section-head a:hover {
+  background-size: 100% 2px;
+  background-position: 0% 100%;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .btn,
+  .nav-links a,
+  footer a,
+  .section-head a {
+    transition: none;
+  }
+}
