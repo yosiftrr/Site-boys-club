@@ -1,9 +1,14 @@
-/* SITE BOYS CLUB — motion layer
+/* SITE BOYS CLUB — motion layer v2
    Libraries (loaded from CDN before this file): GSAP + ScrollTrigger + Lenis.
+   Signature move (per the client's BRGR reference): an exploded product
+   assembly — the hero "website stack" flies in layer by layer, bobs at idle,
+   reacts to the mouse, and explodes open again as you scroll away.
    Progressive enhancement by design:
-   - Nothing is hidden in CSS, so if a library fails to load the page stays
-     fully visible and usable — animations simply don't run.
-   - If the visitor prefers reduced motion, no animation runs at all. */
+   - Nothing is hidden in CSS. Every initial/hidden state is set from JS, so
+     if a library fails to load the page stays fully visible and static.
+   - If the visitor prefers reduced motion, no animation runs at all.
+   - On mobile the stage keeps only the assembly — no float, no mouse
+     parallax, no scroll explosion. */
 (function () {
   "use strict";
 
@@ -12,6 +17,9 @@
 
   var hasScrollTrigger = typeof window.ScrollTrigger !== "undefined";
   if (hasScrollTrigger) gsap.registerPlugin(ScrollTrigger);
+
+  var isMobile = window.matchMedia("(max-width: 760px)").matches;
+  var finePointer = window.matchMedia("(pointer: fine)").matches;
 
   /* ---------- Smooth scrolling (Lenis, synced with GSAP) ---------- */
   var lenis = null;
@@ -64,16 +72,166 @@
     );
   }
 
+  /* ---------- HERO STAGE: exploded website stack ---------- */
+  var hero = document.querySelector(".hero");
+  var stage = document.querySelector(".stage");
+  var ghost = document.querySelector(".hero-ghost");
+  var layers = stage
+    ? Array.prototype.slice.call(stage.querySelectorAll(".layer"))
+    : [];
+
+  function layerOffset(layer, key) {
+    return parseFloat(layer.getAttribute("data-" + key)) || 0;
+  }
+
+  /* Idle float — each layer's inner card bobs on its own rhythm, like the
+     floating burger layers. Desktop only; mobile keeps the stack calm. */
+  var FLOAT_Y = [8, -7, 10, -6, 9];
+  var FLOAT_R = [1, -1, 0.8, -0.9, 1];
+  var FLOAT_D = [2.6, 3.2, 2.4, 3.6, 2.9];
+  function startFloat() {
+    if (isMobile) return;
+    layers.forEach(function (layer, i) {
+      var inner = layer.querySelector(".layer-inner");
+      if (!inner) return;
+      gsap.to(inner, {
+        y: FLOAT_Y[i % FLOAT_Y.length],
+        rotation: FLOAT_R[i % FLOAT_R.length],
+        duration: FLOAT_D[i % FLOAT_D.length],
+        ease: "sine.inOut",
+        yoyo: true,
+        repeat: -1
+      });
+    });
+  }
+
+  /* Scroll explosion — as the hero leaves, the stack opens back up and the
+     ghost drifts away slower. Built only after assembly lands, so the scrub
+     records the assembled state as its start. Desktop only. */
+  function armExplosion() {
+    if (!hasScrollTrigger || isMobile || !hero) return;
+    var boom = gsap.timeline({
+      defaults: { ease: "none" },
+      scrollTrigger: {
+        trigger: hero,
+        start: "top top",
+        end: "bottom 30%",
+        scrub: 0.6
+      }
+    });
+    layers.forEach(function (layer) {
+      boom.to(
+        layer,
+        {
+          x: layerOffset(layer, "dx") * 0.75,
+          y: layerOffset(layer, "dy") * 0.75,
+          rotation: layerOffset(layer, "rot")
+        },
+        0
+      );
+    });
+    if (ghost) boom.to(ghost, { yPercent: -16 }, 0);
+  }
+
+  if (layers.length) {
+    /* Exploded start state — set from JS only, never from CSS. */
+    layers.forEach(function (layer) {
+      gsap.set(layer, {
+        x: layerOffset(layer, "dx"),
+        y: layerOffset(layer, "dy"),
+        rotation: layerOffset(layer, "rot"),
+        opacity: 0
+      });
+    });
+    if (ghost) gsap.set(ghost, { opacity: 0 });
+
+    /* Assembly: layers drop in one by one and stack up. */
+    intro.to(
+      layers,
+      {
+        x: 0,
+        y: 0,
+        rotation: 0,
+        opacity: 1,
+        duration: 0.95,
+        ease: "back.out(1.6)",
+        stagger: 0.09,
+        onComplete: function () {
+          startFloat();
+          armExplosion();
+        }
+      },
+      "-=0.3"
+    );
+    if (ghost) {
+      intro.to(ghost, { opacity: 1, duration: 1.4, ease: "power2.out" }, "<");
+    }
+
+    /* Mouse parallax — layers drift at different depths, ghost least and
+       opposite. Parallax writes the inners' x; the float owns their y, so
+       the two never fight. Desktop + fine pointer only. */
+    if (!isMobile && finePointer && hero) {
+      var setters = layers.map(function (layer) {
+        var inner = layer.querySelector(".layer-inner");
+        return {
+          depth: layerOffset(layer, "depth") || 12,
+          xTo: gsap.quickTo(inner, "x", { duration: 0.7, ease: "power3" })
+        };
+      });
+      var ghostX = ghost
+        ? gsap.quickTo(ghost, "x", { duration: 1.1, ease: "power3" })
+        : null;
+      var ghostY = ghost
+        ? gsap.quickTo(ghost, "y", { duration: 1.1, ease: "power3" })
+        : null;
+      hero.addEventListener("mousemove", function (e) {
+        var rx = e.clientX / window.innerWidth - 0.5;
+        var ry = e.clientY / window.innerHeight - 0.5;
+        setters.forEach(function (s) {
+          s.xTo(rx * s.depth * 1.6);
+        });
+        if (ghostX) ghostX(rx * -22);
+        if (ghostY) ghostY(ry * -12);
+      });
+    }
+  }
+
   if (!hasScrollTrigger) return;
 
-  /* ---------- Scroll reveals ---------- */
+  /* ---------- Bold section headings: masked slide-up ---------- */
+  document.querySelectorAll(".section-head").forEach(function (head) {
+    var h = head.querySelector("h2");
+    var link = head.querySelector("a");
+    var tl = gsap.timeline({
+      scrollTrigger: { trigger: head, start: "top 88%", once: true }
+    });
+    if (h) {
+      tl.fromTo(
+        h,
+        { y: 48, opacity: 0, clipPath: "inset(0 0 100% 0)" },
+        {
+          y: 0,
+          opacity: 1,
+          clipPath: "inset(0 0 0% 0)",
+          duration: 0.9,
+          ease: EASE
+        },
+        0
+      );
+    }
+    if (link) {
+      tl.from(link, { y: 24, opacity: 0, duration: 0.7, ease: EASE }, 0.15);
+    }
+  });
+
+  /* ---------- Bold reveals: rise + scale + a tilt, staggered per group --- */
   var candidates = Array.prototype.slice.call(
     document.querySelectorAll(
-      ".section-head, .card, .project, .step, .member, .faq-item, .faq-join, .join-band, .form-card, .next-steps"
+      ".card, .project, .step, .member, .faq-item, .faq-join, .join-band, .form-card, .next-steps"
     )
   );
-  /* Skip anything inside the hero (handled by the intro) or nested inside
-     another reveal target, so nothing animates twice. */
+  /* Skip anything inside the hero (handled by the intro/stage) or nested
+     inside another reveal target, so nothing animates twice. */
   var targets = candidates.filter(function (el, i) {
     if (el.closest(".hero")) return false;
     return !candidates.some(function (other, j) {
@@ -81,17 +239,30 @@
     });
   });
 
+  var groups = new Map();
   targets.forEach(function (el) {
-    gsap.from(el, {
-      y: 28,
+    var key = el.parentNode;
+    if (!groups.has(key)) groups.set(key, []);
+    groups.get(key).push(el);
+  });
+
+  groups.forEach(function (group, parent) {
+    gsap.from(group, {
+      y: 56,
       opacity: 0,
-      duration: 0.9,
+      scale: 0.94,
+      transformOrigin: "center bottom",
+      rotation: function (i) {
+        return i % 2 ? 1 : -1;
+      },
+      duration: 1,
       ease: EASE,
-      scrollTrigger: { trigger: el, start: "top 88%", once: true }
+      stagger: 0.09,
+      scrollTrigger: { trigger: parent, start: "top 86%", once: true }
     });
   });
 
-  /* ---------- Gentle parallax on the Work showcase browsers ---------- */
+  /* ---------- Work browsers: frame drift + inner slot parallax ---------- */
   document.querySelectorAll(".showcase .browser").forEach(function (card, i) {
     gsap.fromTo(
       card,
@@ -101,6 +272,23 @@
         ease: "none",
         scrollTrigger: {
           trigger: card.closest(".showcase") || card,
+          start: "top bottom",
+          end: "bottom top",
+          scrub: 1.2
+        }
+      }
+    );
+  });
+
+  document.querySelectorAll(".browser .placeholder-slot").forEach(function (slot) {
+    gsap.fromTo(
+      slot,
+      { y: -10 },
+      {
+        y: 10,
+        ease: "none",
+        scrollTrigger: {
+          trigger: slot.closest(".browser") || slot,
           start: "top bottom",
           end: "bottom top",
           scrub: 1.2

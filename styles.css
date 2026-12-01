@@ -142,3 +142,88 @@ footer a:hover{color:var(--wine)}
 .site-nav { transition: box-shadow 0.3s ease, background-color 0.3s ease; }
 .site-nav.scrolled { box-shadow: 0 10px 30px rgba(26, 26, 26, 0.08); }
 .lenis.lenis-smooth { scroll-behavior: auto !important; }
+html, body { overflow-x: clip; }
+
+/* --- Hero stage: a website, exploded into floating layers --- */
+.hero { position: relative; }
+.hero-ghost {
+  position: absolute; top: -70px; right: -30px; z-index: 0;
+  font-size: clamp(15rem, 30vw, 27rem); font-weight: 900; line-height: .78;
+  letter-spacing: -.05em; color: rgba(26,26,26,.045);
+  -webkit-text-stroke: 2px rgba(26,26,26,.13);
+  pointer-events: none; user-select: none;
+}
+.hero-ghost .ghost-dot { -webkit-text-stroke-color: rgba(122,46,58,.35); }
+.hero-grid {
+  position: relative; z-index: 1;
+  display: grid; grid-template-columns: 1.02fr .98fr; gap: 36px; align-items: center;
+}
+.stage { position: relative; height: 470px; }
+.layer { position: absolute; will-change: transform; }
+.layer-inner {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: 0 24px 48px rgba(26,26,26,.13), 0 4px 12px rgba(26,26,26,.06);
+}
+/* (a) mini browser window */
+.layer-browser { left: 4%; top: 92px; width: 330px; z-index: 3; }
+.stage-browser { overflow: hidden; }
+.stage-browser-body { padding: 20px 22px 24px; }
+.stage-headline { font-size: 1.65rem; font-weight: 800; line-height: 1.15; margin: 10px 0 14px; }
+.skl { height: 9px; border-radius: 99px; background: var(--card); margin-top: 8px; }
+.skl.w70 { width: 70%; } .skl.w45 { width: 45%; } .skl.w80 { width: 80%; }
+.stage-btn {
+  display: inline-block; margin-top: 18px; background: var(--wine); color: #fff;
+  font-weight: 700; font-size: .85rem; padding: 8px 18px; border-radius: 999px;
+}
+/* (b) product card chip */
+.layer-product { right: 1%; top: 4px; width: 196px; z-index: 4; }
+.chip-card { display: flex; gap: 12px; align-items: center; padding: 14px; }
+.chip-thumb { flex: none; width: 52px; height: 52px; border-radius: 12px; background: linear-gradient(135deg, var(--card) 0%, var(--border) 100%); border: 1px solid var(--border); }
+.chip-info { flex: 1; min-width: 0; }
+.chip-tag { display: inline-block; background: var(--wine); color: #fff; font-size: .62rem; font-weight: 700; letter-spacing: .12em; padding: 3px 8px; border-radius: 999px; }
+.chip-price { font-weight: 800; margin-top: 7px; font-size: .95rem; }
+/* (c) wine pill button */
+.layer-pill { left: -6px; bottom: 40px; z-index: 5; }
+.stage-pill {
+  background: var(--wine); color: #fff; border-color: var(--wine-dark);
+  font-weight: 800; letter-spacing: .14em; font-size: .9rem;
+  padding: 14px 26px; border-radius: 999px;
+  box-shadow: 0 18px 36px rgba(122,46,58,.35), 0 4px 10px rgba(26,26,26,.08);
+}
+/* (d) stat card */
+.layer-stat { right: 5%; bottom: 8px; width: 204px; z-index: 2; }
+.stat-card { padding: 16px 18px; }
+.stat-head { display: flex; justify-content: space-between; align-items: baseline; font-size: .72rem; font-weight: 700; letter-spacing: .14em; color: var(--muted); }
+.stat-up { color: var(--wine); font-size: .9rem; letter-spacing: 0; }
+.stat-bars { display: flex; align-items: flex-end; gap: 7px; margin-top: 12px; height: 38px; }
+.stat-bars i { flex: 1; display: block; border-radius: 4px 4px 2px 2px; background: var(--border); }
+.stat-bars i.hot { background: var(--wine); }
+/* (e) round b. badge */
+.layer-badge { left: 42%; bottom: 74px; z-index: 6; }
+.stage-badge {
+  width: 88px; height: 88px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 2.5rem; font-weight: 900; letter-spacing: -.04em; line-height: 1;
+}
+.stage-badge .dot { color: var(--wine); }
+
+@media (max-width: 920px) {
+  .hero-grid { grid-template-columns: 1fr; gap: 8px; }
+  .stage { max-width: 520px; }
+}
+@media (max-width: 760px) {
+  .hero-ghost { font-size: 11rem; top: -30px; right: -14px; }
+  .stage { height: 348px; max-width: 420px; }
+  .layer-browser { width: 248px; top: 74px; left: 2%; }
+  .stage-headline { font-size: 1.25rem; }
+  .stage-browser-body { padding: 14px 16px 18px; }
+  .layer-product { width: 168px; }
+  .chip-thumb { width: 40px; height: 40px; }
+  .chip-tag { letter-spacing: .08em; font-size: .58rem; }
+  .layer-pill { bottom: 8px; left: 0; }
+  .stage-pill { padding: 11px 20px; font-size: .8rem; }
+  .layer-stat { width: 164px; }
+  .layer-badge { bottom: 52px; left: 40%; }
+  .stage-badge { width: 64px; height: 64px; font-size: 1.8rem; }
+}
