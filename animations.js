@@ -243,6 +243,12 @@
 
   if (!hasScrollTrigger) return;
 
+  /* Mobile stops here: no scroll-driven reveals at all. Content is simply
+     visible (nothing ever gets hidden), so scrolling stays at native
+     speed with zero animation work. Desktop keeps the full show below. */
+  ScrollTrigger.config({ ignoreMobileResize: true });
+  if (isMobile) return;
+
   /* ---------- Bold section headings: masked slide-up ---------- */
   document.querySelectorAll(".section-head").forEach(function (head) {
     var h = head.querySelector("h2");
