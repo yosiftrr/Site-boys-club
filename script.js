@@ -2,6 +2,25 @@
 (function () {
   "use strict";
 
+  // Mobile menu: the hamburger toggles the stacked nav panel.
+  // (The button is CSS-hidden on desktop, so this only matters on phones.)
+  var siteNav = document.querySelector(".site-nav");
+  var navToggle = document.querySelector(".nav-toggle");
+  if (siteNav && navToggle) {
+    navToggle.addEventListener("click", function () {
+      var open = siteNav.classList.toggle("open");
+      navToggle.setAttribute("aria-expanded", open ? "true" : "false");
+      navToggle.setAttribute("aria-label", open ? "Close menu" : "Open menu");
+    });
+    siteNav.querySelectorAll(".nav-links a").forEach(function (link) {
+      link.addEventListener("click", function () {
+        siteNav.classList.remove("open");
+        navToggle.setAttribute("aria-expanded", "false");
+        navToggle.setAttribute("aria-label", "Open menu");
+      });
+    });
+  }
+
   var emailOk = function (v) {
     return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(v || "").trim());
   };
