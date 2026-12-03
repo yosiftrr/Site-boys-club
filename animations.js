@@ -15,47 +15,6 @@
   "use strict";
 
   var prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-
-  /* ---------- Failsafe: never leave content invisible ----------
-     If the entrance or a scroll reveal stalls on a slow phone (paused
-     ticker, late library, interrupted tween), detect elements that are
-     stuck near opacity 0 and force them to their natural visible state.
-     A healthy animation is always changing opacity, so this only fires
-     when something is genuinely stuck. */
-  var introDone = false;
-  function forceShow(el) {
-    if (!el) return;
-    if (window.gsap) gsap.killTweensOf(el);
-    el.style.opacity = "";
-    el.style.transform = "";
-    el.style.clipPath = "";
-  }
-  function stuckAndHidden(el) {
-    if (!el || el.dataset.rescued) return false;
-    var r = el.getBoundingClientRect();
-    if (r.bottom < 0 || r.top > window.innerHeight) return false;
-    return parseFloat(window.getComputedStyle(el).opacity) < 0.05;
-  }
-  function rescuePass(selector) {
-    document.querySelectorAll(selector).forEach(function (el) {
-      if (!stuckAndHidden(el)) return;
-      var before = window.getComputedStyle(el).opacity;
-      setTimeout(function () {
-        if (window.getComputedStyle(el).opacity === before && stuckAndHidden(el)) {
-          el.dataset.rescued = "1";
-          forceShow(el);
-        }
-      }, 650);
-    });
-  }
-  var HERO_SEL =
-    ".site-nav, .hero h1, .page-head h1, .hero .arabic, .page-head .subtitle, .hero .subtitle, .hero-actions, .hero .join-form, .stage .layer, .hero-ghost";
-  var REVEAL_SEL =
-    ".section-head h2, .card, .project, .step, .member, .faq-item, .faq-join, .join-band, .form-card, .next-steps";
-  setTimeout(function () { if (!introDone) rescuePass(HERO_SEL); }, 2600);
-  setTimeout(function () { rescuePass(REVEAL_SEL); }, 4500);
-  setTimeout(function () { rescuePass(REVEAL_SEL); }, 9000);
-
   if (!window.gsap) return;
 
   var hasScrollTrigger = typeof window.ScrollTrigger !== "undefined";
@@ -66,7 +25,7 @@
 
   /* ---------- Smooth scrolling (Lenis, synced with GSAP) ---------- */
   var lenis = null;
-  if (!prefersReduced && !isMobile && typeof window.Lenis !== "undefined") {
+  if (!prefersReduced && typeof window.Lenis !== "undefined") {
     lenis = new Lenis({ duration: 1.15, smoothWheel: true });
     if (hasScrollTrigger) lenis.on("scroll", ScrollTrigger.update);
     gsap.ticker.add(function (time) {
@@ -102,7 +61,6 @@
 
   /* ---------- Entrance: nav + hero / page head ---------- */
   var intro = gsap.timeline({ defaults: { ease: EASE } });
-  intro.eventCallback("onComplete", function () { introDone = true; });
   intro.from(".site-nav", { y: -18, opacity: 0, duration: 0.7 });
 
   var heroBits = document.querySelectorAll(
@@ -243,12 +201,6 @@
 
   if (!hasScrollTrigger) return;
 
-  /* Mobile stops here: no scroll-driven reveals at all. Content is simply
-     visible (nothing ever gets hidden), so scrolling stays at native
-     speed with zero animation work. Desktop keeps the full show below. */
-  ScrollTrigger.config({ ignoreMobileResize: true });
-  if (isMobile) return;
-
   /* ---------- Bold section headings: masked slide-up ---------- */
   document.querySelectorAll(".section-head").forEach(function (head) {
     var h = head.querySelector("h2");
@@ -314,7 +266,7 @@
   });
 
   /* ---------- Work browsers: frame drift + inner slot parallax ---------- */
-  if (!prefersReduced && !isMobile) document.querySelectorAll(".showcase .browser").forEach(function (card, i) {
+  if (!prefersReduced) document.querySelectorAll(".showcase .browser").forEach(function (card, i) {
     gsap.fromTo(
       card,
       { y: i % 2 ? 14 : -10 },
@@ -331,7 +283,7 @@
     );
   });
 
-  if (!prefersReduced && !isMobile) document.querySelectorAll(".browser .placeholder-slot").forEach(function (slot) {
+  if (!prefersReduced) document.querySelectorAll(".browser .placeholder-slot").forEach(function (slot) {
     gsap.fromTo(
       slot,
       { y: -10 },
