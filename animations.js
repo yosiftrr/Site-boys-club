@@ -66,7 +66,7 @@
 
   /* ---------- Smooth scrolling (Lenis, synced with GSAP) ---------- */
   var lenis = null;
-  if (!prefersReduced && typeof window.Lenis !== "undefined") {
+  if (!prefersReduced && !isMobile && typeof window.Lenis !== "undefined") {
     lenis = new Lenis({ duration: 1.15, smoothWheel: true });
     if (hasScrollTrigger) lenis.on("scroll", ScrollTrigger.update);
     gsap.ticker.add(function (time) {
@@ -308,7 +308,7 @@
   });
 
   /* ---------- Work browsers: frame drift + inner slot parallax ---------- */
-  if (!prefersReduced) document.querySelectorAll(".showcase .browser").forEach(function (card, i) {
+  if (!prefersReduced && !isMobile) document.querySelectorAll(".showcase .browser").forEach(function (card, i) {
     gsap.fromTo(
       card,
       { y: i % 2 ? 14 : -10 },
@@ -325,7 +325,7 @@
     );
   });
 
-  if (!prefersReduced) document.querySelectorAll(".browser .placeholder-slot").forEach(function (slot) {
+  if (!prefersReduced && !isMobile) document.querySelectorAll(".browser .placeholder-slot").forEach(function (slot) {
     gsap.fromTo(
       slot,
       { y: -10 },
