@@ -1,6 +1,26 @@
-// SITE BOYS CLUB — small client-side helpers. No backend, no dependencies.
+// SITE BOYS CLUB — small client-side helpers.
+// Forms post to Supabase (insert-only public key; RLS blocks all reads).
 (function () {
   "use strict";
+
+  var SB_URL = "https://medgfmhredpgevyyheer.supabase.co";
+  var SB_KEY = "sb_publishable_4UGdVXBJPUjH0eq13Wh-UQ_MBg0BBDJ";
+
+  function sbInsert(table, payload) {
+    return fetch(SB_URL + "/rest/v1/" + table, {
+      method: "POST",
+      headers: {
+        "apikey": SB_KEY,
+        "Authorization": "Bearer " + SB_KEY,
+        "Content-Type": "application/json",
+        "Prefer": "return=minimal"
+      },
+      body: JSON.stringify(payload)
+    }).then(function (r) {
+      if (!r.ok) throw new Error("Supabase insert failed: " + r.status);
+      return r;
+    });
+  }
 
   // Mobile menu: the hamburger toggles the stacked nav panel.
   // (The button is CSS-hidden on desktop, so this only matters on phones.)
@@ -31,13 +51,22 @@
       e.preventDefault();
       var input = form.querySelector('input[type="email"]');
       var note = form.parentElement.querySelector(".form-note");
+      var btn = form.querySelector('button[type="submit"]');
       if (!input || !emailOk(input.value)) {
         if (note) note.textContent = "Please enter a valid email address.";
         if (input) input.focus();
         return;
       }
-      if (note) note.textContent = "YOU'RE ON THE LIST. Welcome to the club.";
-      form.reset();
+      if (btn) btn.disabled = true;
+      if (note) note.textContent = "JOINING THE CLUB…";
+      sbInsert("join_subscribers", { email: input.value.trim() }).then(function () {
+        if (note) note.textContent = "YOU'RE ON THE LIST. Welcome to the club.";
+        form.reset();
+        if (btn) btn.disabled = false;
+      }).catch(function () {
+        if (note) note.textContent = "That didn't go through — check your connection and try again.";
+        if (btn) btn.disabled = false;
+      });
     });
   });
 
@@ -67,6 +96,13 @@
     });
   });
 
+  // Keep-warm ping: any contact-page visit counts as project activity,
+  // so the free Supabase project does not fall asleep.
+  fetch(SB_URL + "/rest/v1/", { headers: { "apikey": SB_KEY } }).catch(function () {});
+
+  var note = document.getElementById("apply-note");
+  var submitBtn = form.querySelector(".submit-btn");
+
   form.addEventListener("submit", function (e) {
     e.preventDefault();
     var allOk = true;
@@ -79,11 +115,28 @@
       if (firstBad) firstBad.focus();
       return;
     }
-    // No backend: show the success card and hide the form.
-    form.style.display = "none";
-    if (success) {
-      success.classList.add("show");
-      success.scrollIntoView({ behavior: "smooth", block: "center" });
-    }
+    var needField = form.querySelector('input[name="need"]:checked');
+    var launchVal = document.getElementById("launch").value;
+    var data = {
+      brand: document.getElementById("brand").value.trim(),
+      name: document.getElementById("name").value.trim(),
+      email: document.getElementById("email").value.trim(),
+      link: document.getElementById("link").value.trim(),
+      need: needField ? needField.value : "Website Drop",
+      launch: launchVal ? launchVal : null,
+      project: document.getElementById("project").value.trim()
+    };
+    if (submitBtn) { submitBtn.disabled = true; submitBtn.textContent = "SENDING…"; }
+    if (note) note.textContent = "";
+    sbInsert("applications", data).then(function () {
+      form.style.display = "none";
+      if (success) {
+        success.classList.add("show");
+        success.scrollIntoView({ behavior: "smooth", block: "center" });
+      }
+    }).catch(function () {
+      if (note) note.textContent = "That didn't go through — check your connection and try again.";
+      if (submitBtn) { submitBtn.disabled = false; submitBtn.textContent = "Apply for the drop"; }
+    });
   });
 })();
